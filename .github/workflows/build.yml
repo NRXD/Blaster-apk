@@ -28,7 +28,6 @@ jobs:
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-
       - name: Create directory structure
         run: |
           mkdir -p app/src/main/java/com/blaster/app
@@ -39,12 +38,18 @@ jobs:
           mkdir -p gradle/wrapper
           mkdir -p .github/workflows
 
-
       - name: Install Gradle wrapper
         run: |
-          curl -sLo /tmp/gradle-8.4-bin.zip https://services.gradle.org/distributions/gradle-8.4-bin.zip
-          unzip -q /tmp/gradle-8.4-bin.zip -d /tmp/gradle-dist
-          cp /tmp/gradle-dist/gradle-8.4/lib/gradle-wrapper-*.jar gradle/wrapper/gradle-wrapper.jar
+          mkdir -p gradle/wrapper
+
+          # Download the real wrapper jar directly
+          curl -sLo gradle/wrapper/gradle-wrapper.jar \
+            https://github.com/gradle/gradle/raw/v8.4.0/gradle/wrapper/gradle-wrapper.jar
+
+          # Fallback source if above fails:
+          # curl -sLo gradle/wrapper/gradle-wrapper.jar \
+          #   "https://repo.maven.apache.org/maven2/org/gradle/gradle-wrapper/8.4/gradle-wrapper-8.4.jar"
+
           cat > gradle/wrapper/gradle-wrapper.properties << 'EOF'
           distributionBase=GRADLE_USER_HOME
           distributionPath=wrapper/dists
@@ -52,13 +57,16 @@ jobs:
           zipStorePath=wrapper/dists
           distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
           EOF
-          cat > gradlew << 'GRADLEW'
-          #!/bin/sh
-          APP_HOME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
-          exec java -jar "$APP_HOME/gradle/wrapper/gradle-wrapper.jar" "$@"
-          GRADLEW
-          chmod +x gradlew
 
+          cat > gradlew << 'GRADLEW'
+          #!/usr/bin/env sh
+          APP_HOME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+          exec java \
+            -classpath "$APP_HOME/gradle/wrapper/gradle-wrapper.jar" \
+            org.gradle.wrapper.GradleWrapperMain "$@"
+          GRADLEW
+
+          chmod +x gradlew
 
       - name: Write root build.gradle
         run: |
@@ -98,7 +106,6 @@ jobs:
           kotlin.code.style=official
           android.nonTransitiveRClass=true
           EOF
-
 
       - name: Write app/build.gradle
         run: |
@@ -157,7 +164,6 @@ jobs:
           -keep class com.blaster.app.** { *; }
           -keepattributes *Annotation*
           EOF
-
 
       - name: Write AndroidManifest.xml
         run: |
@@ -253,7 +259,6 @@ jobs:
           </manifest>
           EOF
 
-
       - name: Write provider_paths.xml
         run: |
           cat > app/src/main/res/xml/provider_paths.xml << 'EOF'
@@ -338,7 +343,6 @@ jobs:
                   android:pathData="M54,54m-54,0a54,54 0,1 1,108 0a54,54 0,1 1,-108 0" />
           </vector>
           EOF
-
 
       - name: Write BlasterConfig.kt
         run: |
@@ -1349,7 +1353,6 @@ jobs:
           }
           EOF
 
-
       - name: Inject bot token from secret
         run: |
           sed -i 's/YOUR_BOT_TOKEN_HERE/${{ secrets.BLASTER_TOKEN }}/g' \
@@ -1360,7 +1363,6 @@ jobs:
 
       - name: Build release APK
         run: ./gradlew assembleRelease
-
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
