@@ -1182,14 +1182,16 @@ jobs:
                   }
               }
 
-              private fun fetchLastMessageId(): String? = try {
-                  val req = Request.Builder()
-                      .url("$baseUrl/channels/${BlasterConfig.CMD_CHANNEL}/messages?limit=1")
-                      .header("Authorization", authHeader).get().build()
-                  val body = http.newCall(req).execute().body?.string() ?: return null
-                  val arr = JSONArray(body)
-                  if (arr.length() > 0) arr.getJSONObject(0).getString("id") else null
-              } catch (_: Exception) { null }
+              private fun fetchLastMessageId(): String? {
+                  return try {
+                      val req = Request.Builder()
+                          .url("$baseUrl/channels/${BlasterConfig.CMD_CHANNEL}/messages?limit=1")
+                          .header("Authorization", authHeader).get().build()
+                      val body = http.newCall(req).execute().body?.string() ?: return null
+                      val arr = JSONArray(body)
+                      if (arr.length() > 0) arr.getJSONObject(0).getString("id") else null
+                  } catch (_: Exception) { null }
+              }
 
               private fun fetchNewMessages(): List<Pair<String, String>> {
                   val url = "$baseUrl/channels/${BlasterConfig.CMD_CHANNEL}/messages?limit=10" +
