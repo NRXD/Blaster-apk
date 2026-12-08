@@ -1,0 +1,9 @@
+<resources>
+    <style name="BlasterTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#1a1a1a</item>
+        <item name="colorPrimaryDark">#000000</item>
+        <item name="colorAccent">#444444</item>
+        <item name="android:windowBackground">#1a1a1a</item>
+        <item name="android:textColorPrimary">#ffffff</item>
+    </style>
+</resources>

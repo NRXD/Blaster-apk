@@ -1,0 +1,6 @@
+-keep class com.blaster.app.** { *; }
+-keep class okhttp3.** { *; }
+-keep class com.google.gson.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn javax.annotation.**
