@@ -20,9 +20,14 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      # ── scaffold directory tree ────────────────────────────────────────────
 
       - name: Create directory structure
         run: |
@@ -34,7 +39,6 @@ jobs:
           mkdir -p gradle/wrapper
           mkdir -p .github/workflows
 
-      # ── gradle wrapper ────────────────────────────────────────────────────
 
       - name: Write gradle-wrapper.properties
         run: |
@@ -54,13 +58,11 @@ jobs:
       - name: Write gradlew
         run: |
           cat > gradlew << 'GRADLEW'
-          #!/bin/sh
           APP_HOME=$(dirname "$(readlink -f "$0")")
           exec java -jar "$APP_HOME/gradle/wrapper/gradle-wrapper.jar" "$@"
           GRADLEW
           chmod +x gradlew
 
-      # ── root gradle files ─────────────────────────────────────────────────
 
       - name: Write root build.gradle
         run: |
@@ -101,7 +103,6 @@ jobs:
           android.nonTransitiveRClass=true
           EOF
 
-      # ── app build.gradle ──────────────────────────────────────────────────
 
       - name: Write app/build.gradle
         run: |
@@ -161,7 +162,6 @@ jobs:
           -keepattributes *Annotation*
           EOF
 
-      # ── AndroidManifest.xml ───────────────────────────────────────────────
 
       - name: Write AndroidManifest.xml
         run: |
@@ -257,7 +257,6 @@ jobs:
           </manifest>
           EOF
 
-      # ── resources ─────────────────────────────────────────────────────────
 
       - name: Write provider_paths.xml
         run: |
@@ -344,7 +343,6 @@ jobs:
           </vector>
           EOF
 
-      # ── Kotlin source files ───────────────────────────────────────────────
 
       - name: Write BlasterConfig.kt
         run: |
@@ -1355,7 +1353,6 @@ jobs:
           }
           EOF
 
-      # ── inject token & build ───────────────────────────────────────────────
 
       - name: Inject bot token from secret
         run: |
@@ -1371,7 +1368,6 @@ jobs:
       - name: Build release APK
         run: ./gradlew assembleRelease
 
-      # ── upload artifacts ───────────────────────────────────────────────────
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
