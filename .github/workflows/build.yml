@@ -40,13 +40,24 @@ jobs:
           mkdir -p .github/workflows
 
 
-      - name: Bootstrap Gradle wrapper
+      - name: Install Gradle wrapper
         run: |
-          cd /tmp
-          curl -sLo gradle-8.4-bin.zip https://services.gradle.org/distributions/gradle-8.4-bin.zip
-          unzip -q gradle-8.4-bin.zip
-          /tmp/gradle-8.4/bin/gradle wrapper --gradle-version 8.4 --project-dir $GITHUB_WORKSPACE
-          chmod +x $GITHUB_WORKSPACE/gradlew
+          curl -sLo /tmp/gradle-8.4-bin.zip https://services.gradle.org/distributions/gradle-8.4-bin.zip
+          unzip -q /tmp/gradle-8.4-bin.zip -d /tmp/gradle-dist
+          cp /tmp/gradle-dist/gradle-8.4/lib/gradle-wrapper-*.jar gradle/wrapper/gradle-wrapper.jar
+          cat > gradle/wrapper/gradle-wrapper.properties << 'EOF'
+          distributionBase=GRADLE_USER_HOME
+          distributionPath=wrapper/dists
+          zipStoreBase=GRADLE_USER_HOME
+          zipStorePath=wrapper/dists
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
+          EOF
+          cat > gradlew << 'GRADLEW'
+          #!/bin/sh
+          APP_HOME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+          exec java -jar "$APP_HOME/gradle/wrapper/gradle-wrapper.jar" "$@"
+          GRADLEW
+          chmod +x gradlew
 
 
       - name: Write root build.gradle
