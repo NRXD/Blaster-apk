@@ -38,17 +38,20 @@ jobs:
           mkdir -p gradle/wrapper
           mkdir -p .github/workflows
 
+      - name: Pre-install Gradle 8.4
+        run: |
+          curl -sLo /tmp/gradle-8.4-bin.zip \
+            https://services.gradle.org/distributions/gradle-8.4-bin.zip
+          unzip -q /tmp/gradle-8.4-bin.zip -d /opt/gradle
+          echo "GRADLE_HOME=/opt/gradle/gradle-8.4" >> $GITHUB_ENV
+          echo "/opt/gradle/gradle-8.4/bin" >> $GITHUB_PATH
+
       - name: Install Gradle wrapper
         run: |
           mkdir -p gradle/wrapper
 
-          # Download the real wrapper jar directly
           curl -sLo gradle/wrapper/gradle-wrapper.jar \
             https://github.com/gradle/gradle/raw/v8.4.0/gradle/wrapper/gradle-wrapper.jar
-
-          # Fallback source if above fails:
-          # curl -sLo gradle/wrapper/gradle-wrapper.jar \
-          #   "https://repo.maven.apache.org/maven2/org/gradle/gradle-wrapper/8.4/gradle-wrapper-8.4.jar"
 
           cat > gradle/wrapper/gradle-wrapper.properties << 'EOF'
           distributionBase=GRADLE_USER_HOME
@@ -57,6 +60,15 @@ jobs:
           zipStorePath=wrapper/dists
           distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
           EOF
+
+          # Pre-seed the wrapper cache so ./gradlew never fetches over the network
+          DIST_URL="https://services.gradle.org/distributions/gradle-8.4-bin.zip"
+          DIST_HASH=$(echo -n "$DIST_URL" | md5sum | cut -d' ' -f1)
+          DIST_DIR="$HOME/.gradle/wrapper/dists/gradle-8.4-bin/$DIST_HASH"
+          mkdir -p "$DIST_DIR"
+          cp /tmp/gradle-8.4-bin.zip "$DIST_DIR/gradle-8.4-bin.zip"
+          touch "$DIST_DIR/gradle-8.4-bin.zip.lck"
+          touch "$DIST_DIR/gradle-8.4-bin.zip.ok"
 
           cat > gradlew << 'GRADLEW'
           #!/usr/bin/env sh
