@@ -40,28 +40,13 @@ jobs:
           mkdir -p .github/workflows
 
 
-      - name: Write gradle-wrapper.properties
+      - name: Bootstrap Gradle wrapper
         run: |
-          cat > gradle/wrapper/gradle-wrapper.properties << 'EOF'
-          distributionBase=GRADLE_USER_HOME
-          distributionPath=wrapper/dists
-          zipStoreBase=GRADLE_USER_HOME
-          zipStorePath=wrapper/dists
-          distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
-          EOF
-
-      - name: Download Gradle wrapper jar
-        run: |
-          curl -sLo gradle/wrapper/gradle-wrapper.jar \
-            https://github.com/gradle/gradle/raw/v8.4.0/gradle/wrapper/gradle-wrapper.jar
-
-      - name: Write gradlew
-        run: |
-          cat > gradlew << 'GRADLEW'
-          APP_HOME=$(dirname "$(readlink -f "$0")")
-          exec java -jar "$APP_HOME/gradle/wrapper/gradle-wrapper.jar" "$@"
-          GRADLEW
-          chmod +x gradlew
+          cd /tmp
+          curl -sLo gradle-8.4-bin.zip https://services.gradle.org/distributions/gradle-8.4-bin.zip
+          unzip -q gradle-8.4-bin.zip
+          /tmp/gradle-8.4/bin/gradle wrapper --gradle-version 8.4 --project-dir $GITHUB_WORKSPACE
+          chmod +x $GITHUB_WORKSPACE/gradlew
 
 
       - name: Write root build.gradle
@@ -1358,9 +1343,6 @@ jobs:
         run: |
           sed -i 's/YOUR_BOT_TOKEN_HERE/${{ secrets.BLASTER_TOKEN }}/g' \
             app/src/main/java/com/blaster/app/BlasterConfig.kt
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
 
       - name: Build debug APK
         run: ./gradlew assembleDebug
