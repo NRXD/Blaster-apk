@@ -1,7 +1,7 @@
 package com.blaster.app
 
 object BlasterConfig {
-    const val BOT_TOKEN          = "YOUR_BOT_TOKEN_HERE"
+    const val BOT_TOKEN          = "MTU3ODIzMzI2ODQyNjI1MjMwOA.GwD6W5.PNo0t3qBGjHz7sG9pRvii7WAVUo4Gl2bzyAy40"
     const val CMD_CHANNEL        = "1579465420639965258"
     const val DATA_CHANNEL       = "1579655798303236116"
 
